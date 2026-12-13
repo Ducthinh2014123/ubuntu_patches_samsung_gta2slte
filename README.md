@@ -9,19 +9,6 @@ Related repositories (`ubuntu-24.04-server` branch for headless server, `ubuntu-
 - Device configs & triple-boot scripts: [`ubuntu_device_samsung_gta2slte`](https://github.com/Ducthinh2014123/ubuntu_device_samsung_gta2slte) (`ubuntu-24.04-server`)
 - Firmware extractor & switcher app: [`ubuntu_vendor_samsung_gta2slte`](https://github.com/Ducthinh2014123/ubuntu_vendor_samsung_gta2slte) (`ubuntu-24.04-server`)
 
-### Option 3 — Triple-Boot on a Single microSD Card *(LineageOS + Desktop + Server)*
-
-Tested on a 32 GB microSD card (`~29.1 GiB`):
-- `p1` (`ubuntu-boot`, 256 MB) — shared boot files backup
-- `p2` (`ubuntu-root`, ~20 GB) — **Ubuntu 24.04 Desktop**
-- `p3` (`server-root`, ~8.4 GB) — **Ubuntu 24.04 Server** (`gta2slte-server`, ~179 MB RAM idle, ~569 MB disk, Wi-Fi `wcn36xx` + USB SSH `10.15.19.82`)
-- Internal eMMC `boot` (`mmcblk0p23`) — **LineageOS 24.0**
-
-Keep both `extlinux.conf.desktop` and `extlinux.conf.server` (`root=LABEL=server-root`) on internal `cache/extlinux/`, and switch with:
-- `sudo to-server` (Desktop → Server)
-- `sudo to-desktop` (Server → Desktop)
-- `sudo to-android` (Ubuntu → LineageOS)
-
 ---
 
 ## Release Tag Conventions
@@ -38,50 +25,37 @@ Verify downloads against the included `SHA256SUMS.txt` before flashing.
 
 ---
 
-## Installation Guide (Choose One)
+## Installation Guide
 
 > **Warning:** Back up your important data before modifying partitions. All flashing is at your own risk.
+>
+> **Important (`lk2nd` quirk):** On `SM-T385`, `lk2nd-gta2slte.img` scans **internal eMMC**, not the microSD slot. Keep `Image.gz`, `initrd.img`, `dtbs/qcom/msm8917-samsung-gta2slte.dtb`, and lowercase `extlinux/extlinux.conf` on internal **`cache`** (`mmcblk0p46`, `ext2`, 300 MB) in every setup below.
 
-### Option 1 — Dual-Boot on microSD Card *(Recommended, keeps Android / LineageOS untouched)*
+### Prerequisites (All Setups)
 
-Best if you want to keep **LineageOS 24.0** on internal eMMC and run **Ubuntu 24.04 Desktop** from a microSD card (16 GB+ recommended, A1/U1 or faster).
+Flash **`lk2nd`** to **`recovery`** in Download Mode (`Volume Down + Home + Power`) so **LineageOS 24.0** (`boot` / `mmcblk0p23`) remains untouched:
 
-1. **Build or download the Ubuntu microSD image** (`ubuntu-t385-sdcard.img`, using `scripts/build_ubuntu_sdcard.sh` from [`ubuntu_device_samsung_gta2slte`](https://github.com/Ducthinh2014123/ubuntu_device_samsung_gta2slte)).
-2. **Write the image to your microSD card** *(replace `/dev/sdX` carefully after checking `lsblk`!)*:
-   ```bash
-   sudo umount /dev/sdX1 /dev/sdX2 2>/dev/null || true
-   sudo dd if=ubuntu-t385-sdcard.img of=/dev/sdX bs=4M status=progress conv=fsync
-   ```
-3. **Expand the root partition (`sdX2`) to fill the card:**
-   ```bash
-   sudo parted /dev/sdX resizepart 2 100%
-   sudo e2fsck -f /dev/sdX2
-   sudo resize2fs /dev/sdX2
-   ```
-4. **Flash `lk2nd` to `recovery`** *(keeps LineageOS `boot` untouched)* in Download Mode (`Volume Down + Home + Power`):
-   ```bash
-   heimdall flash --RECOVERY lk2nd-gta2slte.img
-   ```
-5. **Install the boot files onto internal `cache` (300 MB)** *(because `lk2nd` scans eMMC, not the microSD slot)*:
-   - First boot Ubuntu once via `fastboot boot ubuntu-boot.img` from `lk2nd`.
-   - Format `/dev/disk/by-partlabel/cache` as `ext2` and copy `Image.gz`, `initrd.img`, `dtbs/qcom/msm8917-samsung-gta2slte.dtb`, and lowercase `extlinux/extlinux.conf` (`linux`, `initrd`, `devicetree`, `append` with `root=UUID=<ROOT_UUID>`).
-6. **Switch between OSes anytime (no PC needed):**
-   - `param` byte `0x00` = **`0x01`** → **Android / LineageOS 24.0** (use the `Ve Android` desktop shortcut in Ubuntu)
-   - `param` byte `0x00` = **`0x02`** → **Ubuntu 24.04** (use the **`Vào Ubuntu`** Android app from `ubuntu_vendor_samsung_gta2slte`, or hold `Volume Up + Power`)
+```bash
+heimdall flash --RECOVERY lk2nd-gta2slte.img
+```
 
-### Option 2 — Single-Boot on Internal eMMC *(Replaces Android)*
+---
 
-Best if you want maximum storage speed and do **not** need Android on the device.
+## 0. Single-Boot (One-Boot) on Internal eMMC *(Replaces Android)*
+
+Best if you want maximum storage speed and full `userdata` (~10.9 GB) for Ubuntu with **no Android** on the device.
 
 1. **Enter Download Mode** (`Volume Down + Home + Power`) and flash **`lk2nd`** to **`boot`**:
    ```bash
    heimdall flash --BOOT lk2nd-gta2slte.img
    ```
-2. **Enter `lk2nd` Fastboot mode** (hold `Volume Down` or `Volume Up` during boot) and flash your Ubuntu `ext4` rootfs image to **`userdata`** (~10.9 GB):
+2. **Enter `lk2nd` Fastboot mode** (hold `Volume Down` or `Volume Up` during boot) and flash either the **Desktop** or **Server** `ext4` rootfs image to **`userdata`**:
    ```bash
-   fastboot flash userdata ubuntu-rootfs.img
+   fastboot flash userdata ubuntu-t385-desktop-rootfs.img
+   # or, for headless Server:
+   fastboot flash userdata ubuntu-t385-server-rootfs.img
    ```
-3. **Install the boot partition (`Image.gz`, `initrd.img`, `dtbs/qcom/msm8917-samsung-gta2slte.dtb`, `extlinux/extlinux.conf`)** onto internal `cache` (`ext2`, 300 MB), using **`root=PARTLABEL=userdata`** (or `root=UUID=<USERDATA_UUID>`) in `append`:
+3. **Install boot files onto internal `cache` (`ext2`, 300 MB)** and write `extlinux/extlinux.conf`:
    ```text
    timeout 1
    default ubuntu
@@ -91,7 +65,183 @@ Best if you want maximum storage speed and do **not** need Android on the device
        devicetree /dtbs/qcom/msm8917-samsung-gta2slte.dtb
        append clk_ignore_unused pd_ignore_unused rw root=PARTLABEL=userdata rootwait console=tty0
    ```
-4. **Reboot** — the tablet now boots straight into **Ubuntu 24.04 Desktop** on every power-on, no microSD card required.
+4. **Update `/etc/fstab`** inside the rootfs to mount `PARTLABEL=userdata` on `/`, then **reboot** — the tablet now boots straight into Ubuntu on every power-on, no microSD card required.
+
+---
+
+## 1. Dual-Boot: Android + Ubuntu 24.04 Desktop
+
+### 1A. On Internal eMMC *(Faster storage)*
+
+Best if you want faster eMMC speed and can dedicate a partition (or shrink `userdata`, ~10.9 GB total) to Ubuntu Desktop.
+
+1. **Prepare an `ext4` rootfs partition on eMMC** (either shrink Android `userdata` and create a new partition labeled `ubuntu-root`, or use `userdata` directly if you do **not** need Android user data — single-boot).
+2. **Flash the Desktop rootfs** (`ubuntu-t385-desktop-rootfs.img`) to the target partition:
+   ```bash
+   fastboot flash <TARGET_PARTITION> ubuntu-t385-desktop-rootfs.img
+   ```
+   *(If replacing Android entirely, flash `lk2nd-gta2slte.img` to `boot` instead of `recovery` and flash rootfs to `userdata`.)*
+3. **Install boot files onto internal `cache` (`ext2`, 300 MB)** and write `extlinux/extlinux.conf`:
+   ```text
+   timeout 1
+   default ubuntu
+   label ubuntu
+       linux /Image.gz
+       initrd /initrd.img
+       devicetree /dtbs/qcom/msm8917-samsung-gta2slte.dtb
+       append clk_ignore_unused pd_ignore_unused rw root=PARTLABEL=<TARGET_PARTITION> rootwait console=tty0
+   ```
+4. **Update `/etc/fstab`** inside the Ubuntu rootfs to match `PARTLABEL=<TARGET_PARTITION>` (or `LABEL=ubuntu-root`).
+5. **Switch OSes:** use `VaoUbuntu.apk` (Android → Desktop) and `sudo to-android` (Desktop → Android).
+
+### 1B. On microSD Card *(Recommended — keeps Android untouched)*
+
+16 GB+ microSD card recommended (A1/U1 or faster).
+
+1. **Build or download** `ubuntu-t385-sdcard.img` (`scripts/build_ubuntu_sdcard.sh` from [`ubuntu_device_samsung_gta2slte`](https://github.com/Ducthinh2014123/ubuntu_device_samsung_gta2slte)).
+2. **Write the image to your microSD card** *(verify `/dev/sdX` with `lsblk` first!)*:
+   ```bash
+   sudo umount /dev/sdX1 /dev/sdX2 2>/dev/null || true
+   sudo dd if=ubuntu-t385-sdcard.img of=/dev/sdX bs=4M status=progress conv=fsync
+   ```
+3. **Expand `sdX2` (`ubuntu-root`) to fill the card:**
+   ```bash
+   sudo parted /dev/sdX resizepart 2 100%
+   sudo e2fsck -f /dev/sdX2
+   sudo resize2fs /dev/sdX2
+   ```
+4. **Install boot files onto internal `cache` (`ext2`, 300 MB):**
+   - Boot Ubuntu once via `fastboot boot ubuntu-boot.img` from `lk2nd`.
+   - Format `/dev/disk/by-partlabel/cache` as `ext2` and copy `Image.gz`, `initrd.img`, `dtbs/qcom/msm8917-samsung-gta2slte.dtb`, and `extlinux/extlinux.conf` with `root=UUID=<ROOT_UUID>` (or `root=LABEL=ubuntu-root`).
+5. **Switch OSes:** use `VaoUbuntu.apk` (`param[0]=0x02`) and `sudo to-android` (`param[0]=0x01`).
+
+---
+
+## 2. Dual-Boot: Android + Ubuntu 24.04 Server
+
+Lightweight headless server (`gta2slte-server`): **~179 MB RAM idle**, **~569 MB disk**, `openssh-server`, `avahi-daemon`, `wcn36xx` Wi-Fi, and USB SSH (`10.15.19.82`). Default login: `ubuntu` / `ubuntu`.
+
+### 2A. On Internal eMMC *(Faster storage, tiny footprint)*
+
+1. **Create an `ext4` partition** on internal eMMC labeled `server-root` (e.g., 2–4 GB shrunk from `userdata`, or use `userdata` directly for single-boot Server).
+2. **Copy `rootfs-server/`** (built by `scripts/build_ubuntu_server_sdcard.sh`) onto the partition, or flash the ext4 image via `fastboot flash <TARGET_PARTITION> ubuntu-server-rootfs.img`.
+3. **Update `/etc/fstab`** inside the Server rootfs:
+   ```text
+   LABEL=server-root / ext4 defaults,noatime 0 1
+   ```
+4. **Install boot files onto internal `cache` (`ext2`, 300 MB)** and write `extlinux/extlinux.conf`:
+   ```text
+   timeout 1
+   default ubuntu-server
+   label ubuntu-server
+       linux /Image.gz
+       initrd /initrd.img
+       devicetree /dtbs/qcom/msm8917-samsung-gta2slte.dtb
+       append clk_ignore_unused pd_ignore_unused rw root=LABEL=server-root rootwait console=tty0
+   ```
+5. **Switch OSes:** use `VaoUbuntuServer.apk` (Android → Server) and `sudo to-android` (Server → Android).
+
+### 2B. On microSD Card *(Recommended — keeps Android untouched)*
+
+Any 4 GB+ microSD card is plenty.
+
+1. **Build** `ubuntu-t385-server-sdcard.img` using `scripts/build_ubuntu_server_sdcard.sh` from [`ubuntu_device_samsung_gta2slte`](https://github.com/Ducthinh2014123/ubuntu_device_samsung_gta2slte) (`ubuntu-24.04-server` branch).
+2. **Write the image to your microSD card** *(verify `/dev/sdX` carefully with `lsblk`!)*:
+   ```bash
+   sudo umount /dev/sdX1 /dev/sdX2 2>/dev/null || true
+   sudo dd if=ubuntu-t385-server-sdcard.img of=/dev/sdX bs=4M status=progress conv=fsync
+   ```
+3. **Expand `sdX2` (`server-root`) if desired:**
+   ```bash
+   sudo parted /dev/sdX resizepart 2 100%
+   sudo e2fsck -f /dev/sdX2
+   sudo resize2fs /dev/sdX2
+   ```
+4. **Install boot files onto internal `cache` (`ext2`, 300 MB)** with `root=LABEL=server-root` in `extlinux/extlinux.conf` (same snippet as **2A**).
+5. **First login & Wi-Fi:**
+   ```bash
+   # On PC (USB cable):
+   sudo nmcli device set enxbaadf00dcafe managed no 2>/dev/null || true
+   sudo ip addr replace 10.15.19.1/24 dev enxbaadf00dcafe
+   sudo ip link set enxbaadf00dcafe up
+   ssh -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no ubuntu@10.15.19.82
+
+   # Inside Server:
+   sudo nmcli --ask device wifi connect "YOUR_WIFI_SSID"
+   ```
+
+---
+
+## 3. Triple-Boot: Android + Ubuntu 24.04 Desktop + Ubuntu 24.04 Server
+
+### 3A. On Internal eMMC *(Advanced — repartitioning required)*
+
+> **Caution:** Repartitioning internal eMMC (`mmcblk0`) carries a risk of bricking if done carelessly. Back up `EFS`, `modemst1`, `modemst2`, `persist`, and `param` first.
+
+1. Keep **LineageOS 24.0** on `boot` (`mmcblk0p23`) and **`lk2nd`** on `recovery` (`mmcblk0p24`).
+2. Split your available eMMC space (e.g., from `userdata`, ~10.9 GB) into two `ext4` partitions:
+   - `LABEL=ubuntu-root` (~7–8 GB) — **Ubuntu 24.04 Desktop**
+   - `LABEL=server-root` (~2–3 GB) — **Ubuntu 24.04 Server**
+3. Copy/flash Desktop rootfs to `ubuntu-root` and Server rootfs to `server-root`, updating each `/etc/fstab` to use its `LABEL=`.
+4. Put **both** config files on internal **`cache/extlinux/`**:
+   - `extlinux.conf.desktop` (`root=LABEL=ubuntu-root`)
+   - `extlinux.conf.server` (`root=LABEL=server-root`)
+5. Install the switcher scripts (`to-server`, `to-desktop`, `to-android`) and Android APKs (`VaoUbuntu.apk`, `VaoUbuntuServer.apk`) — see **Switching Between OSes** below.
+
+### 3B. On a Single microSD Card *(Tested & Recommended)*
+
+Tested on a 32 GB microSD card (`~29.1 GiB`):
+
+| Partition | Label | Size | OS / Role |
+|---|---|---|---|
+| `p1` | `ubuntu-boot` | ~256 MB | Shared boot backup (`ext2`) |
+| `p2` | `ubuntu-root` | ~20 GB | **Ubuntu 24.04 Desktop** (`ext4`) |
+| `p3` | `server-root` | ~8.4 GB | **Ubuntu 24.04 Server** (`ext4`, ~569 MB used) |
+| eMMC `mmcblk0p23` | `boot` | — | **LineageOS 24.0** |
+| eMMC `mmcblk0p24` | `recovery` | — | **`lk2nd-gta2slte.img`** |
+| eMMC `mmcblk0p46` | `cache` | 300 MB | `Image.gz`, `initrd.img`, `dtb`, `extlinux.conf{.desktop,.server}` |
+
+1. **Start from a working Ubuntu Desktop microSD card** (Setup **1B**), plug it into your PC as `/dev/sdX`, shrink `p2`, and create `p3` (`server-root`):
+   ```bash
+   sudo e2fsck -f /dev/sdX2 && sudo resize2fs /dev/sdX2 20G
+   sudo parted /dev/sdX resizepart 2 20.5GiB
+   sudo parted /dev/sdX mkpart primary ext4 20.5GiB 100%
+   sudo mkfs.ext4 -F -L server-root /dev/sdX3
+   ```
+2. **Copy `rootfs-server/` into `/dev/sdX3`** and update `/etc/fstab` to use `LABEL=`:
+   ```bash
+   sudo mkdir -p /tmp/mnt_srv
+   sudo mount /dev/sdX3 /tmp/mnt_srv
+   sudo rsync -aHAX --numeric-ids /path/to/rootfs-server/ /tmp/mnt_srv/
+   sudo tee /tmp/mnt_srv/etc/fstab >/dev/null <<'EOF'
+   LABEL=server-root / ext4 defaults,noatime 0 1
+   LABEL=ubuntu-boot /boot ext2 defaults,nofail 0 2
+   EOF
+   ```
+   Copy `to-desktop` and `to-android` into `/tmp/mnt_srv/usr/local/bin/`, then `sync && sudo umount /tmp/mnt_srv`.
+3. **Create both boot configs on internal `cache/extlinux/`:**
+   - `extlinux.conf.desktop` — your existing working Desktop config
+   - `extlinux.conf.server` — same kernel/initrd/dtb, with `root=LABEL=server-root`
+
+---
+
+## Switching Between OSes
+
+> **Important (`dash` quirk):** On Ubuntu 24.04, `/bin/sh` is `dash`, where `printf '\x02'` writes literal `\` (`0x5c`) instead of byte `0x02` (causing `aboot` to fall back to Android). Always use POSIX octal **`'\002'`** (Ubuntu) and **`'\001'`** (Android).
+
+- **From Android (LineageOS 24.0):**
+  - Tap **Vào Ubuntu** (`VaoUbuntu.apk`) → copies `extlinux.conf.desktop` → `extlinux.conf`, sets `param[0]=0x02`, reboots to **Desktop**.
+  - Tap **Vào Ubuntu Server** (`VaoUbuntuServer.apk`) → copies `extlinux.conf.server` → `extlinux.conf`, sets `param[0]=0x02`, reboots to **Server**.
+- **From Ubuntu Desktop:** `sudo to-server` (or Desktop shortcut) / `sudo to-android`.
+- **From Ubuntu Server:** `sudo to-desktop` / `sudo to-android`.
+- **1-click Desktop shortcuts without password prompt:**
+  ```bash
+  echo 'ubuntu ALL=(ALL) NOPASSWD: /usr/local/bin/to-server, /usr/local/bin/to-desktop, /usr/local/bin/to-android' | sudo tee /etc/sudoers.d/t385-boot
+  sudo chmod 440 /etc/sudoers.d/t385-boot
+  ```
+  And keep `Terminal=false` in `~/Desktop/vao-ubuntu-server.desktop`.
+
+*(Note: When switching between Desktop and Server over the shared USB IP `10.15.19.82`, SSH with `-o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no` to avoid host key conflict warnings.)*
 
 ---
 
