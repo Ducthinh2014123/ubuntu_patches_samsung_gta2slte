@@ -9,6 +9,15 @@ Related repositories (`ubuntu-24.04-server` branch for headless Server, `ubuntu-
 - Device configs & multi-boot scripts: [`ubuntu_device_samsung_gta2slte`](https://github.com/Ducthinh2014123/ubuntu_device_samsung_gta2slte) (`ubuntu-24.04-server` / `ubuntu-24.04`)
 - Firmware extractor & switcher apps: [`ubuntu_vendor_samsung_gta2slte`](https://github.com/Ducthinh2014123/ubuntu_vendor_samsung_gta2slte) (`ubuntu-24.04-server` / `ubuntu-24.04`)
 
+> **Also Supported — LineageOS 24.0 (Android) for SM-T385 (`gta2slte`):**
+> Looking to run Android standalone or alongside Ubuntu (Dual-Boot / Triple-Boot)? Check out our maintained **LineageOS 24.0** repositories:
+> - **Device:** [`android_device_samsung_gta2slte`](https://github.com/Ducthinh2014123/android_device_samsung_gta2slte)
+> - **Kernel:** [`android_kernel_samsung_msm8937_`](https://github.com/Ducthinh2014123/android_kernel_samsung_msm8937_)
+> - **Patches & Releases:** [`android_patches_samsung_gta2slte`](https://github.com/Ducthinh2014123/android_patches_samsung_gta2slte)
+> - **Vendor:** [`proprietary_vendor_samsung_gta2slte`](https://github.com/Ducthinh2014123/proprietary_vendor_samsung_gta2slte)
+>
+> **Need Root?** Download a release tag ending in **`.1`** (e.g., `beta.1.1`, `beta.2.1`) for pre-built root support — recommended if you plan to use **`VaoUbuntu.apk`** / **`VaoUbuntuServer.apk`** for 1-tap switching between Android and Ubuntu.
+
 ---
 
 ## Release Tag Conventions
