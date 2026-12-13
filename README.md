@@ -4,10 +4,10 @@ Welcome! This repository hosts **lightweight kernel & driver patch packages (`.z
 
 Instead of re-downloading the full 6 GB microSD image every time a kernel fix or driver tweak lands, you can grab a small `.zip` from the **Releases** page and apply it directly.
 
-Related repositories (`ubuntu-24.04-server` branch for headless server, `ubuntu-24.04` for desktop):
-- Kernel & DTS: [`ubuntu_kernel_samsung_msm8937`](https://github.com/Ducthinh2014123/ubuntu_kernel_samsung_msm8937) (`ubuntu-24.04-server`)
-- Device configs & triple-boot scripts: [`ubuntu_device_samsung_gta2slte`](https://github.com/Ducthinh2014123/ubuntu_device_samsung_gta2slte) (`ubuntu-24.04-server`)
-- Firmware extractor & switcher app: [`ubuntu_vendor_samsung_gta2slte`](https://github.com/Ducthinh2014123/ubuntu_vendor_samsung_gta2slte) (`ubuntu-24.04-server`)
+Related repositories (`ubuntu-24.04` branch for Desktop, `ubuntu-24.04-server` for headless Server):
+- Kernel & DTS: [`ubuntu_kernel_samsung_msm8937`](https://github.com/Ducthinh2014123/ubuntu_kernel_samsung_msm8937) (`ubuntu-24.04` / `ubuntu-24.04-server`)
+- Device configs & multi-boot scripts: [`ubuntu_device_samsung_gta2slte`](https://github.com/Ducthinh2014123/ubuntu_device_samsung_gta2slte) (`ubuntu-24.04` / `ubuntu-24.04-server`)
+- Firmware extractor & switcher apps: [`ubuntu_vendor_samsung_gta2slte`](https://github.com/Ducthinh2014123/ubuntu_vendor_samsung_gta2slte) (`ubuntu-24.04` / `ubuntu-24.04-server`)
 
 ---
 
@@ -222,6 +222,92 @@ Tested on a 32 GB microSD card (`~29.1 GiB`):
 3. **Create both boot configs on internal `cache/extlinux/`:**
    - `extlinux.conf.desktop` — your existing working Desktop config
    - `extlinux.conf.server` — same kernel/initrd/dtb, with `root=LABEL=server-root`
+
+---
+
+## Partitioning Guide (Recommended & Custom)
+
+You can size your partitions however you like — the tables below are **recommended defaults** based on actual usage (`Ubuntu Desktop` ~4.9 GB fresh, `Ubuntu Server` ~570 MB fresh). **Single-Boot** skips partitioning (it uses the full `userdata` ~10.9 GB on eMMC).
+
+### A. Internal eMMC Partitioning *(16 GB total on SM-T385, `~10.9 GB` usable `userdata`)*
+
+> **Caution:** Back up `EFS`, `modemst1`, `modemst2`, `persist`, and `param` before modifying the eMMC partition table. Use `microSD` if you want zero risk to internal storage.
+
+| Setup | Recommended Split (out of `~10.9 GB` `userdata`) | Notes |
+|---|---|---|
+| **Dual-Boot: Android + Desktop** | Android `userdata`: **~4 GB** · `ubuntu-root`: **~6.9 GB** | Tight for heavy apps — prefer `microSD` if you install a lot |
+| **Dual-Boot: Android + Server** | Android `userdata`: **~8 GB** · `server-root`: **~2.9 GB** | Comfortable for both Android and lightweight Server |
+| **Triple-Boot: Android + Desktop + Server** | Android `userdata`: **~3 GB** · `ubuntu-root`: **~6 GB** · `server-root`: **~1.9 GB** | Very tight; only recommended if you have no microSD card |
+
+**Custom eMMC split example** *(run from recovery/live shell on `/dev/mmcblk0`, replace `<USERDATA_PART>`, `<NEW_START>`, `<NEW_END>` with values from `parted /dev/mmcblk0 unit MiB print`)*:
+
+```bash
+# 1. Inspect current partition layout (NEVER guess start/end offsets!)
+sudo parted /dev/mmcblk0 unit MiB print
+
+# 2. Shrink userdata filesystem and partition (example: leave space at the end)
+sudo e2fsck -f /dev/mmcblk0p<USERDATA_PART>
+sudo resize2fs /dev/mmcblk0p<USERDATA_PART> <ANDROID_SIZE>G
+sudo parted /dev/mmcblk0 resizepart <USERDATA_PART> <USERDATA_END>MiB
+
+# 3. Create new Ubuntu partition(s) with custom sizes:
+# Dual-Boot (Desktop OR Server):
+sudo parted /dev/mmcblk0 mkpart ubuntu-root ext4 <USERDATA_END>MiB 100%
+sudo mkfs.ext4 -F -L ubuntu-root /dev/mmcblk0p<NEW_PART>     # or -L server-root
+
+# Triple-Boot (split remaining space between Desktop and Server):
+sudo parted /dev/mmcblk0 mkpart ubuntu-root ext4 <USERDATA_END>MiB <DESKTOP_END>MiB
+sudo parted /dev/mmcblk0 mkpart server-root ext4 <DESKTOP_END>MiB 100%
+sudo mkfs.ext4 -F -L ubuntu-root /dev/mmcblk0p<DESKTOP_PART>
+sudo mkfs.ext4 -F -L server-root /dev/mmcblk0p<SERVER_PART>
+```
+
+### B. microSD Card Partitioning *(Internal eMMC stays 100% for Android)*
+
+#### Dual-Boot on microSD *(Desktop OR Server)*
+
+Use the whole card for your chosen OS (just expand `p2` to `100%`):
+
+| Card Size | `p1` (`ubuntu-boot`) | `p2` (`ubuntu-root` or `server-root`) |
+|---|---|---|
+| **32 GB** (`~29.1 GiB`) | 256 MB | ~28.8 GiB |
+| **64 GB** (`~59 GiB`) | 256 MB | ~58.7 GiB |
+| **128 GB** (`~119 GiB`) | 256 MB | ~118.7 GiB |
+| **256 GB** (`~238 GiB`) | 256 MB | ~237.7 GiB |
+
+```bash
+# Expand p2 to fill the card (or replace 100% with e.g. 40GiB to leave free space)
+sudo parted /dev/sdX resizepart 2 100%
+sudo e2fsck -f /dev/sdX2
+sudo resize2fs /dev/sdX2
+```
+
+#### Triple-Boot on a Single microSD Card *(eMMC stays 100% for Android)*
+
+| Card Size | `p1` (`ubuntu-boot`) | `p2` (`ubuntu-root`, Desktop) | `p3` (`server-root`, Server) |
+|---|---|---|---|
+| **32 GB** (`~29.1 GiB`) *(tested)* | 256 MB | **20 GB** (`resizepart 2 20.5GiB`) | **~8.6 GB** (rest) |
+| **64 GB** (`~59 GiB`) | 256 MB | **40 GB** (`resizepart 2 40.5GiB`) | **~18.5 GB** (rest) |
+| **128 GB** (`~119 GiB`) | 256 MB | **80 GB** (`resizepart 2 80.5GiB`) | **~38.5 GB** (rest) |
+| **256 GB** (`~238 GiB`) | 256 MB | **160 GB** (`resizepart 2 160.5GiB`) | **~77.5 GB** (rest) |
+
+**Custom microSD Triple-Boot command** *(pick any size you want for `<DESKTOP_SIZE>` and `<DESKTOP_END>`, leaving ~0.5 GiB gap above the filesystem size before `resizepart`)*:
+
+```bash
+# Replace /dev/sdX carefully after checking lsblk!
+# Example: 64 GB card with 40 GB Desktop + rest for Server:
+#   DESKTOP_FS=40G   DESKTOP_END=40.5GiB
+# Example: 128 GB card with 80 GB Desktop + rest for Server:
+#   DESKTOP_FS=80G   DESKTOP_END=80.5GiB
+# Example: 256 GB card with 160 GB Desktop + rest for Server:
+#   DESKTOP_FS=160G  DESKTOP_END=160.5GiB
+
+sudo e2fsck -f /dev/sdX2
+sudo resize2fs /dev/sdX2 <DESKTOP_FS>
+sudo parted /dev/sdX resizepart 2 <DESKTOP_END>
+sudo parted /dev/sdX mkpart primary ext4 <DESKTOP_END> 100%
+sudo mkfs.ext4 -F -L server-root /dev/sdX3
+```
 
 ---
 
