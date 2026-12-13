@@ -1,8 +1,12 @@
 # Ubuntu 24.04 Kernel & Driver Patch Releases — Samsung SM-T385 (`gta2slte`)
 
-Welcome! This repository hosts **lightweight kernel & driver patch packages (`.zip`)** distributed via **GitHub Releases** for **Ubuntu 24.04 (Noble) ARM64 Desktop** on the **Samsung Galaxy Tab A 8.0 (2017) LTE (`SM-T385` / `gta2slte`, Qualcomm MSM8917)**.
+Welcome! This repository hosts **lightweight kernel & driver patch packages (`.zip`)** distributed via **GitHub Releases** for **Ubuntu 24.04 (Noble) ARM64 Desktop & Server** on the **Samsung Galaxy Tab A 8.0 (2017) LTE (`SM-T385` / `gta2slte`, Qualcomm MSM8917)**.
+
+*Tiếng Việt:* Chào mừng! Kho lưu trữ này cung cấp các **gói bản vá kernel và driver dung lượng nhỏ (`.zip`)**, được phân phối qua **GitHub Releases**, dành cho **Ubuntu 24.04 (Noble) ARM64 Desktop & Server** trên thiết bị **Samsung Galaxy Tab A 8.0 (2017) LTE (`SM-T385` / `gta2slte`, Qualcomm MSM8917)**.
 
 Instead of re-downloading the full 6 GB microSD image every time a kernel fix or driver tweak lands, you can grab a small `.zip` from the **Releases** page and apply it directly.
+
+*Tiếng Việt:* Thay vì phải tải lại toàn bộ file image 6 GB mỗi khi có bản sửa lỗi kernel hay driver mới, bạn chỉ cần tải một file `.zip` nhẹ trên mục **Releases** và áp dụng trực tiếp.
 
 Related repositories (`ubuntu-24.04-server` branch for headless Server, `ubuntu-24.04` for Desktop):
 - Kernel & DTS: [`ubuntu_kernel_samsung_msm8937`](https://github.com/Ducthinh2014123/ubuntu_kernel_samsung_msm8937) (`ubuntu-24.04-server` / `ubuntu-24.04`)
@@ -17,6 +21,8 @@ Related repositories (`ubuntu-24.04-server` branch for headless Server, `ubuntu-
 > - **Vendor:** [`proprietary_vendor_samsung_gta2slte`](https://github.com/Ducthinh2014123/proprietary_vendor_samsung_gta2slte)
 >
 > **Need Root?** Download a release tag ending in **`.1`** (e.g., `beta.1.1`, `beta.2.1`) for pre-built root support — recommended if you plan to use **`VaoUbuntu.apk`** / **`VaoUbuntuServer.apk`** for 1-tap switching between Android and Ubuntu.
+>
+> **Hỗ trợ thêm — LineageOS 24.0 (Android) cho SM-T385 (`gta2slte`):** Bạn cũng có thể cài **LineageOS 24.0** để dùng riêng hoặc chạy song song **Dual-Boot / Triple-Boot** cùng Ubuntu. Nếu cần quyền **Root** để dùng app chuyển nhanh 1 chạm **`VaoUbuntu.apk`** / **`VaoUbuntuServer.apk`**, hãy tải bản release có đuôi **`.1`** (ví dụ: `beta.1.1`, `beta.2.1`).
 
 ---
 
@@ -32,13 +38,17 @@ Each release cycle is published in up to **three** variants (example using `v0.1
 
 Verify downloads against the included `SHA256SUMS.txt` before flashing.
 
+*Tiếng Việt:* Hãy kiểm tra file tải về với `SHA256SUMS.txt` đi kèm trước khi flash (`.N` = bản đầy đủ, `.N.bug` = bản rút gọn/debug, `.N.1` = bản mở rộng / kèm tính năng nâng cao).
+
 ---
 
 ## Installation Guide
 
 > **Warning:** Back up your important data before modifying partitions. All flashing is at your own risk.
+> *Tiếng Việt:* **Cảnh báo:** Hãy sao lưu dữ liệu quan trọng trước khi chia hoặc sửa phân vùng. Mọi thao tác flash đều do bạn tự chịu trách nhiệm.
 >
 > **Important (`lk2nd` quirk):** On `SM-T385`, `lk2nd-gta2slte.img` scans **internal eMMC**, not the microSD slot. Keep `Image.gz`, `initrd.img`, `dtbs/qcom/msm8917-samsung-gta2slte.dtb`, and lowercase `extlinux/extlinux.conf` on internal **`cache`** (`mmcblk0p46`, `ext2`, 300 MB) in every setup below.
+> *Tiếng Việt:* **Lưu ý quan trọng (`lk2nd`):** Trên `SM-T385`, `lk2nd-gta2slte.img` chỉ quét **bộ nhớ trong eMMC**, không quét khe thẻ nhớ. Vì vậy hãy đặt `Image.gz`, `initrd.img`, `dtbs/qcom/msm8917-samsung-gta2slte.dtb` và `extlinux/extlinux.conf` (viết thường) lên phân vùng **`cache`** (`mmcblk0p46`, `ext2`, 300 MB) trong mọi cách cài bên dưới.
 
 ### Prerequisites (All Setups)
 
@@ -56,10 +66,13 @@ heimdall flash --RECOVERY lk2nd-gta2slte.img
 | **Ubuntu 24.04 Server** | `gta2slte-server` | `ubuntu` | `ubuntu` | `ssh ubuntu@10.15.19.82` |
 
 > **Tip:** Change the default password after first login with `passwd` (especially on Server before exposing it on your network). Both Desktop and Server have `sudo` enabled for `ubuntu`.
+> *Tiếng Việt:* **Mẹo:** Đổi mật khẩu mặc định ngay sau lần đăng nhập đầu bằng lệnh `passwd` (đặc biệt trên bản Server). Cả Desktop và Server đều đã cấp sẵn quyền `sudo` cho user `ubuntu`.
 
 ### USB SSH Setup *(When Wi-Fi Is Not Configured Yet)*
 
 Both **Desktop** and **Server** expose a USB network gadget at **`10.15.19.82`**. Assign **`10.15.19.1/24`** to your PC's USB network interface first:
+
+*Tiếng Việt:* Cả **Desktop** và **Server** đều mở sẵn mạng USB tại IP **`10.15.19.82`**. Hãy gán IP tĩnh **`10.15.19.1/24`** cho cổng mạng USB trên máy tính trước khi SSH:
 
 - **Linux PC:**
   ```bash
@@ -85,6 +98,8 @@ Both **Desktop** and **Server** expose a USB network gadget at **`10.15.19.82`**
 ### Fixing `REMOTE HOST IDENTIFICATION HAS CHANGED` *(Desktop ↔ Server)*
 
 Because **Desktop** (`gta2slte-ubuntu`) and **Server** (`gta2slte-server`) have different SSH host keys while sharing the same IP (USB **`10.15.19.82`** or router-assigned Wi-Fi IP like **`192.168.1.119`**), switching between them triggers a host key warning. Connect cleanly with:
+
+*Tiếng Việt:* Do **Desktop** (`gta2slte-ubuntu`) và **Server** (`gta2slte-server`) có SSH host key khác nhau nhưng dùng chung IP (USB **`10.15.19.82`** hoặc Wi-Fi **`192.168.1.119`**), khi chuyển qua lại sẽ báo lỗi đổi key. Dùng lệnh dưới đây để SSH bình thường:
 
 ```bash
 ssh -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no ubuntu@10.15.19.82
