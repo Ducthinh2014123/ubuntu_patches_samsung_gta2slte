@@ -115,17 +115,22 @@ ssh -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no ubuntu@192.168.1
 
 Best if you want maximum storage speed and full `userdata` (~10.9 GB) for Ubuntu with **no Android** on the device.
 
+*Tiếng Việt:* **Cài 1 hệ điều hành (Single-Boot) trên bộ nhớ trong eMMC (Thay thế Android):** Phù hợp nếu bạn muốn tốc độ eMMC tối đa và dùng trọn `userdata` (~10.9 GB) cho Ubuntu, **không giữ Android**.
+
 1. **Enter Download Mode** (`Volume Down + Home + Power`) and flash **`lk2nd`** to **`boot`**:
+   *Tiếng Việt:* Vào Download Mode (`Giảm âm lượng + Home + Nguồn`) và flash `lk2nd` vào phân vùng `boot`:
    ```bash
    heimdall flash --BOOT lk2nd-gta2slte.img
    ```
 2. **Enter `lk2nd` Fastboot mode** (hold `Volume Down` or `Volume Up` during boot) and flash either the **Desktop** or **Server** `ext4` rootfs image to **`userdata`**:
+   *Tiếng Việt:* Vào Fastboot của `lk2nd` (giữ `Giảm` hoặc `Tăng âm lượng` khi khởi động) và flash ảnh rootfs **Desktop** hoặc **Server** vào `userdata`:
    ```bash
    fastboot flash userdata ubuntu-t385-desktop-rootfs.img
    # or, for headless Server:
    fastboot flash userdata ubuntu-t385-server-rootfs.img
    ```
 3. **Install boot files onto internal `cache` (`ext2`, 300 MB)** and write `extlinux/extlinux.conf`:
+   *Tiếng Việt:* Chép file boot lên phân vùng `cache` (`ext2`, 300 MB) và tạo file `extlinux/extlinux.conf`:
    ```text
    timeout 1
    default ubuntu
@@ -136,6 +141,7 @@ Best if you want maximum storage speed and full `userdata` (~10.9 GB) for Ubuntu
        append clk_ignore_unused pd_ignore_unused rw root=PARTLABEL=userdata rootwait console=tty0
    ```
 4. **Update `/etc/fstab`** inside the rootfs to mount `PARTLABEL=userdata` on `/`, then **reboot** — the tablet now boots straight into Ubuntu on every power-on, no microSD card required.
+   *Tiếng Việt:* Cập nhật `/etc/fstab` trong rootfs để mount `PARTLABEL=userdata` vào `/`, sau đó **khởi động lại** — máy sẽ vào thẳng Ubuntu mỗi lần bật nguồn, không cần thẻ nhớ.
 
 ---
 
@@ -144,6 +150,8 @@ Best if you want maximum storage speed and full `userdata` (~10.9 GB) for Ubuntu
 ### 1A. On Internal eMMC *(Faster storage)*
 
 Best if you want faster eMMC speed and can dedicate a partition (or shrink `userdata`, ~10.9 GB total) to Ubuntu Desktop.
+
+*Tiếng Việt:* **Dual-Boot Android + Desktop trên bộ nhớ trong eMMC:** Tốt nếu muốn tốc độ eMMC nhanh hơn và có thể thu nhỏ `userdata` (~10.9 GB) để tạo phân vùng riêng (`ubuntu-root`) cho Ubuntu Desktop.
 
 1. **Prepare an `ext4` rootfs partition on eMMC** (either shrink Android `userdata` and create a new partition labeled `ubuntu-root`, or use `userdata` directly if you do **not** need Android user data — single-boot).
 2. **Flash the Desktop rootfs** (`ubuntu-t385-desktop-rootfs.img`) to the target partition:
@@ -163,10 +171,13 @@ Best if you want faster eMMC speed and can dedicate a partition (or shrink `user
    ```
 4. **Update `/etc/fstab`** inside the Ubuntu rootfs to match `PARTLABEL=<TARGET_PARTITION>` (or `LABEL=ubuntu-root`).
 5. **Switch OSes:** use `VaoUbuntu.apk` (Android → Desktop) and `sudo to-android` (Desktop → Android).
+   *Tiếng Việt:* Chuyển hệ điều hành: bấm app **`VaoUbuntu.apk`** (Android → Desktop) và chạy **`sudo to-android`** (Desktop → Android).
 
 ### 1B. On microSD Card *(Recommended — keeps Android untouched)*
 
 16 GB+ microSD card recommended (A1/U1 or faster).
+
+*Tiếng Việt:* **Dual-Boot Android + Desktop trên thẻ nhớ (Khuyên dùng — giữ nguyên Android):** Nên dùng thẻ nhớ microSD từ 16 GB trở lên (chuẩn A1/U1 hoặc nhanh hơn).
 
 1. **Build or download** `ubuntu-t385-sdcard.img` (`scripts/build_ubuntu_sdcard.sh` from [`ubuntu_device_samsung_gta2slte`](https://github.com/Ducthinh2014123/ubuntu_device_samsung_gta2slte)).
 2. **Write the image to your microSD card** *(verify `/dev/sdX` with `lsblk` first!)*:
@@ -190,6 +201,8 @@ Best if you want faster eMMC speed and can dedicate a partition (or shrink `user
 ## 2. Dual-Boot: Android + Ubuntu 24.04 Server
 
 Lightweight headless server (`gta2slte-server`): **~179 MB RAM idle**, **~569 MB disk**, `openssh-server`, `avahi-daemon`, `wcn36xx` Wi-Fi, and USB SSH (`10.15.19.82`). Default login: `ubuntu` / `ubuntu`.
+
+*Tiếng Việt:* **Dual-Boot Android + Ubuntu 24.04 Server:** Bản server tối giản không giao diện (`gta2slte-server`): ăn **~179 MB RAM**, ổ đĩa **~569 MB**, có sẵn `openssh-server`, `avahi-daemon`, Wi-Fi `wcn36xx`, và USB SSH (`10.15.19.82`). Tài khoản mặc định: `ubuntu` / `ubuntu`.
 
 ### 2A. On Internal eMMC *(Faster storage, tiny footprint)*
 
@@ -244,6 +257,8 @@ Any 4 GB+ microSD card is plenty.
 
 Run **both** Ubuntu Desktop and Ubuntu Server without Android (flash `lk2nd-gta2slte.img` to `boot` instead of `recovery` if using eMMC only).
 
+*Tiếng Việt:* **Dual-Boot Desktop + Server (Không cần Android):** Chạy song song cả Ubuntu Desktop và Ubuntu Server (nếu chỉ dùng bộ nhớ trong eMMC thì flash `lk2nd-gta2slte.img` vào `boot` thay vì `recovery`).
+
 - **On Internal eMMC:** split `userdata` (~10.9 GB) into `LABEL=ubuntu-root` (~7–8 GB, Desktop) and `LABEL=server-root` (~2–3 GB, Server).
 - **On microSD Card:** use the same `p1` (`ubuntu-boot`) / `p2` (`ubuntu-root`) / `p3` (`server-root`) layout as **Triple-Boot 3B** (see **Partitioning Guide** below for 32 / 64 / 128 / 256 GB cards).
 - Put both `extlinux.conf.desktop` (`root=LABEL=ubuntu-root`) and `extlinux.conf.server` (`root=LABEL=server-root`) on internal `cache/extlinux/`.
@@ -256,6 +271,7 @@ Run **both** Ubuntu Desktop and Ubuntu Server without Android (flash `lk2nd-gta2
 ### 3A. On Internal eMMC *(Advanced — repartitioning required)*
 
 > **Caution:** Repartitioning internal eMMC (`mmcblk0`) carries a risk of bricking if done carelessly. Back up `EFS`, `modemst1`, `modemst2`, `persist`, and `param` first.
+> *Tiếng Việt:* **Cảnh báo:** Chia lại phân vùng bộ nhớ trong eMMC (`mmcblk0`) có rủi ro gây lỗi máy nếu làm sai. Hãy sao lưu `EFS`, `modemst1`, `modemst2`, `persist` và `param` trước khi thao tác.
 
 1. Keep **LineageOS 24.0** on `boot` (`mmcblk0p23`) and **`lk2nd`** on `recovery` (`mmcblk0p24`).
 2. Split your available eMMC space (e.g., from `userdata`, ~10.9 GB) into two `ext4` partitions:
@@ -307,6 +323,8 @@ Tested on a 32 GB microSD card (`~29.1 GiB`):
 ## Partitioning Guide (Recommended & Custom)
 
 You can size your partitions however you like — the tables below are **recommended defaults** based on actual usage (`Ubuntu Desktop` ~4.9 GB fresh, `Ubuntu Server` ~570 MB fresh). **Single-Boot** skips partitioning (it uses the full `userdata` ~10.9 GB on eMMC).
+
+*Tiếng Việt:* **Hướng dẫn chia ổ (Gợi ý & Tùy chỉnh):** Bạn có thể chia dung lượng tùy ý — các bảng dưới đây là mức **khuyên dùng (recommend)** dựa trên dung lượng thực tế (`Ubuntu Desktop` ~4.9 GB, `Ubuntu Server` ~570 MB). **Single-Boot** bỏ qua bước chia ổ vì dùng trọn `userdata` (~10.9 GB).
 
 ### A. Internal eMMC Partitioning *(16 GB total on SM-T385, `~10.9 GB` usable `userdata`)*
 
@@ -393,6 +411,7 @@ sudo mkfs.ext4 -F -L server-root /dev/sdX3
 ## Switching Between OSes
 
 > **Important (`dash` quirk):** On Ubuntu 24.04, `/bin/sh` is `dash`, where `printf '\x02'` writes literal `\` (`0x5c`) instead of byte `0x02` (causing `aboot` to fall back to Android). Always use POSIX octal **`'\002'`** (Ubuntu) and **`'\001'`** (Android).
+> *Tiếng Việt:* **Lưu ý quan trọng (`dash`):** Trên Ubuntu 24.04, `/bin/sh` dùng `dash` nên `printf '\x02'` sẽ ghi ký tự `\` (`0x5c`) thay vì byte `0x02` (khiến máy tự quay về Android). Luôn dùng chuẩn POSIX **`'\002'`** (Ubuntu) và **`'\001'`** (Android).
 
 ### Quick Cheat Sheet (by Setup)
 
@@ -467,6 +486,7 @@ sudo chmod 755 /usr/local/bin/to-server
 ## How to Flash Patch Releases (`.zip`)
 
 > **Note:** Always back up your current working `boot` / `dtb` before flashing a new patch release.
+> *Tiếng Việt:* **Lưu ý:** Luôn sao lưu `boot` / `dtb` đang chạy ổn định trước khi flash bản vá `.zip` mới.
 
 ### Option A — Recovery / `adb sideload` (TWRP / OrangeFox)
 1. Download the desired `.zip` from **Releases**.
@@ -519,6 +539,8 @@ If `lk2nd` is installed on `recovery` and boots Ubuntu via `/extlinux/extlinux.c
 
 To build all three release variants (`.N`, `.N.bug`, `.N.1`) plus `SHA256SUMS.txt` from a kernel build directory:
 
+*Tiếng Việt:* **Đóng gói bản phát hành `.zip`:** Để tạo đủ 3 gói release (`.N`, `.N.bug`, `.N.1`) kèm `SHA256SUMS.txt` từ thư mục build kernel:
+
 ```bash
 ./scripts/build_release_zips.sh \
   --version v0.1.0-beta.1 \
@@ -557,5 +579,7 @@ bash scripts/apply_patches.sh ./linux
 
 This is a community, hobbyist port provided **as-is** with no warranty. Please check the **Releases** and **Issues** tabs for current maintenance status.
 
-- **Status:** Actively maintained (experimental / beta)
-- **EOL:** Not planned — any end-of-life announcement will be posted here in advance.
+*Tiếng Việt:* **Thông báo hỗ trợ & EOL:** Đây là bản port cộng đồng được chia sẻ **nguyên trạng (as-is)** và không đi kèm bảo hành. Vui lòng theo dõi mục **Releases** và **Issues** để cập nhật trạng thái hỗ trợ mới nhất.
+
+- **Status / Trạng thái:** Actively maintained (experimental / beta) — Đang tiếp tục phát triển & bảo trì
+- **EOL:** Not planned — any end-of-life announcement will be posted here in advance. *(Chưa có kế hoạch ngừng hỗ trợ; nếu có sẽ thông báo trước tại đây.)*
