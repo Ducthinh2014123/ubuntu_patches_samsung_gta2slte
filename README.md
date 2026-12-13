@@ -39,6 +39,52 @@ Flash **`lk2nd`** to **`recovery`** in Download Mode (`Volume Down + Home + Powe
 heimdall flash --RECOVERY lk2nd-gta2slte.img
 ```
 
+### Default Login (Desktop & Server)
+
+| Image | Hostname | Username | Password | SSH (USB cable) |
+|---|---|---|---|---|
+| **Ubuntu 24.04 Desktop** | `gta2slte-ubuntu` | `ubuntu` | `ubuntu` | `ssh ubuntu@10.15.19.82` |
+| **Ubuntu 24.04 Server** | `gta2slte-server` | `ubuntu` | `ubuntu` | `ssh ubuntu@10.15.19.82` |
+
+> **Tip:** Change the default password after first login with `passwd` (especially on Server before exposing it on your network). Both Desktop and Server have `sudo` enabled for `ubuntu`.
+
+### USB SSH Setup *(When Wi-Fi Is Not Configured Yet)*
+
+Both **Desktop** and **Server** expose a USB network gadget at **`10.15.19.82`**. Assign **`10.15.19.1/24`** to your PC's USB network interface first:
+
+- **Linux PC:**
+  ```bash
+  # Check the interface name if it differs from enxbaadf00dcafe:
+  ip -br link
+
+  sudo nmcli device set enxbaadf00dcafe managed no 2>/dev/null || true
+  sudo ip addr replace 10.15.19.1/24 dev enxbaadf00dcafe
+  sudo ip link set enxbaadf00dcafe up
+  ssh ubuntu@10.15.19.82
+  ```
+
+- **Windows PC *(PowerShell as Administrator)*:**
+  ```powershell
+  # Find the USB Ethernet / RNDIS / NCM adapter name:
+  Get-NetAdapter
+
+  # Replace "Ethernet 2" with your USB adapter's Name:
+  New-NetIPAddress -InterfaceAlias "Ethernet 2" -IPAddress 10.15.19.1 -PrefixLength 24
+  ssh ubuntu@10.15.19.82
+  ```
+
+### Fixing `REMOTE HOST IDENTIFICATION HAS CHANGED` *(Desktop ↔ Server)*
+
+Because **Desktop** (`gta2slte-ubuntu`) and **Server** (`gta2slte-server`) have different SSH host keys while sharing the same IP (USB **`10.15.19.82`** or router-assigned Wi-Fi IP like **`192.168.1.119`**), switching between them triggers a host key warning. Connect cleanly with:
+
+```bash
+ssh -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no ubuntu@10.15.19.82
+# or over Wi-Fi (replace with your tablet's IP):
+ssh -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no ubuntu@192.168.1.119
+```
+
+*(Or permanently remove the old key with `ssh-keygen -R 192.168.1.119` — works on both Linux and Windows.)*
+
 ---
 
 ## 0. Single-Boot (One-Boot) on Internal eMMC *(Replaces Android)*
