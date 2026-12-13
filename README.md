@@ -4,10 +4,23 @@ Welcome! This repository hosts **lightweight kernel & driver patch packages (`.z
 
 Instead of re-downloading the full 6 GB microSD image every time a kernel fix or driver tweak lands, you can grab a small `.zip` from the **Releases** page and apply it directly.
 
-Related repositories:
-- Kernel & DTS: [`ubuntu_kernel_samsung_msm8937`](https://github.com/Ducthinh2014123/ubuntu_kernel_samsung_msm8937) (`ubuntu-24.04`)
-- Device configs & dual-boot scripts: [`ubuntu_device_samsung_gta2slte`](https://github.com/Ducthinh2014123/ubuntu_device_samsung_gta2slte) (`ubuntu-24.04`)
-- Firmware extractor & switcher app: [`ubuntu_vendor_samsung_gta2slte`](https://github.com/Ducthinh2014123/ubuntu_vendor_samsung_gta2slte) (`ubuntu-24.04`)
+Related repositories (`ubuntu-24.04-server` branch for headless server, `ubuntu-24.04` for desktop):
+- Kernel & DTS: [`ubuntu_kernel_samsung_msm8937`](https://github.com/Ducthinh2014123/ubuntu_kernel_samsung_msm8937) (`ubuntu-24.04-server`)
+- Device configs & triple-boot scripts: [`ubuntu_device_samsung_gta2slte`](https://github.com/Ducthinh2014123/ubuntu_device_samsung_gta2slte) (`ubuntu-24.04-server`)
+- Firmware extractor & switcher app: [`ubuntu_vendor_samsung_gta2slte`](https://github.com/Ducthinh2014123/ubuntu_vendor_samsung_gta2slte) (`ubuntu-24.04-server`)
+
+### Option 3 — Triple-Boot on a Single microSD Card *(LineageOS + Desktop + Server)*
+
+Tested on a 32 GB microSD card (`~29.1 GiB`):
+- `p1` (`ubuntu-boot`, 256 MB) — shared boot files backup
+- `p2` (`ubuntu-root`, ~20 GB) — **Ubuntu 24.04 Desktop**
+- `p3` (`server-root`, ~8.4 GB) — **Ubuntu 24.04 Server** (`gta2slte-server`, ~179 MB RAM idle, ~569 MB disk, Wi-Fi `wcn36xx` + USB SSH `10.15.19.82`)
+- Internal eMMC `boot` (`mmcblk0p23`) — **LineageOS 24.0**
+
+Keep both `extlinux.conf.desktop` and `extlinux.conf.server` (`root=LABEL=server-root`) on internal `cache/extlinux/`, and switch with:
+- `sudo to-server` (Desktop → Server)
+- `sudo to-desktop` (Server → Desktop)
+- `sudo to-android` (Ubuntu → LineageOS)
 
 ---
 
