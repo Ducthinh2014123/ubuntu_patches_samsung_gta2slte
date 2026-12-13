@@ -216,6 +216,15 @@ Any 4 GB+ microSD card is plenty.
    sudo nmcli --ask device wifi connect "YOUR_WIFI_SSID"
    ```
 
+### 2C. Dual-Boot: Ubuntu 24.04 Desktop + Ubuntu 24.04 Server *(No Android)*
+
+Run **both** Ubuntu Desktop and Ubuntu Server without Android (flash `lk2nd-gta2slte.img` to `boot` instead of `recovery` if using eMMC only).
+
+- **On Internal eMMC:** split `userdata` (~10.9 GB) into `LABEL=ubuntu-root` (~7–8 GB, Desktop) and `LABEL=server-root` (~2–3 GB, Server).
+- **On microSD Card:** use the same `p1` (`ubuntu-boot`) / `p2` (`ubuntu-root`) / `p3` (`server-root`) layout as **Triple-Boot 3B** (see **Partitioning Guide** below for 32 / 64 / 128 / 256 GB cards).
+- Put both `extlinux.conf.desktop` (`root=LABEL=ubuntu-root`) and `extlinux.conf.server` (`root=LABEL=server-root`) on internal `cache/extlinux/`.
+- **Switch OSes:** `sudo to-server` (Desktop → Server) and `sudo to-desktop` (Server → Desktop).
+
 ---
 
 ## 3. Triple-Boot: Android + Ubuntu 24.04 Desktop + Ubuntu 24.04 Server
@@ -361,11 +370,65 @@ sudo mkfs.ext4 -F -L server-root /dev/sdX3
 
 > **Important (`dash` quirk):** On Ubuntu 24.04, `/bin/sh` is `dash`, where `printf '\x02'` writes literal `\` (`0x5c`) instead of byte `0x02` (causing `aboot` to fall back to Android). Always use POSIX octal **`'\002'`** (Ubuntu) and **`'\001'`** (Android).
 
-- **From Android (LineageOS 24.0):**
-  - Tap **Vào Ubuntu** (`VaoUbuntu.apk`) → copies `extlinux.conf.desktop` → `extlinux.conf`, sets `param[0]=0x02`, reboots to **Desktop**.
-  - Tap **Vào Ubuntu Server** (`VaoUbuntuServer.apk`) → copies `extlinux.conf.server` → `extlinux.conf`, sets `param[0]=0x02`, reboots to **Server**.
-- **From Ubuntu Desktop:** `sudo to-server` (or Desktop shortcut) / `sudo to-android`.
-- **From Ubuntu Server:** `sudo to-desktop` / `sudo to-android`.
+### Quick Cheat Sheet (by Setup)
+
+| Setup | Switching Commands / APKs |
+|---|---|
+| **Dual-Boot (Android + Desktop)** | Desktop → Android: **`sudo to-android`** · Android → Desktop: tap **`Vào Ubuntu`** APK *(Android does not use `sudo`)* |
+| **Dual-Boot (Android + Server)** | Server → Android: **`sudo to-android`** · Android → Server: tap **`Vào Ubuntu Server`** APK *(Android does not use `sudo`)* |
+| **Dual-Boot (Desktop + Server, no Android)** | Desktop → Server: **`sudo to-server`** · Server → Desktop: **`sudo to-desktop`** |
+| **Triple-Boot (Android + Desktop + Server)** | From Ubuntu: **`sudo to-desktop`**, **`sudo to-server`**, **`sudo to-android`** · From Android: tap **`Vào Ubuntu`** or **`Vào Ubuntu Server`** APK |
+
+### Install Switcher Scripts (One-Line Copy-Paste)
+
+**1. `/usr/local/bin/to-android`** *(install on Ubuntu Desktop and/or Server)*:
+```bash
+sudo tee /usr/local/bin/to-android >/dev/null <<'EOF'
+#!/bin/sh
+printf '\001' | dd of=/dev/disk/by-partlabel/param bs=1 count=1 conv=notrunc
+dd if=/dev/zero of=/dev/disk/by-partlabel/fota bs=1 count=64 conv=notrunc 2>/dev/null || true
+sync
+reboot
+EOF
+sudo chmod 755 /usr/local/bin/to-android
+```
+
+**2. `/usr/local/bin/to-desktop`** *(install on Ubuntu Server)*:
+```bash
+sudo tee /usr/local/bin/to-desktop >/dev/null <<'EOF'
+#!/bin/sh
+set -e
+mkdir -p /tmp/t385-cache
+mount /dev/disk/by-partlabel/cache /tmp/t385-cache
+cp /tmp/t385-cache/extlinux/extlinux.conf.desktop /tmp/t385-cache/extlinux/extlinux.conf
+printf '\002' | dd of=/dev/disk/by-partlabel/param bs=1 count=1 conv=notrunc
+sync
+umount /tmp/t385-cache
+reboot
+EOF
+sudo chmod 755 /usr/local/bin/to-desktop
+```
+
+**3. `/usr/local/bin/to-server`** *(install on Ubuntu Desktop)*:
+```bash
+sudo tee /usr/local/bin/to-server >/dev/null <<'EOF'
+#!/bin/sh
+set -e
+mkdir -p /tmp/t385-cache
+mount /dev/disk/by-partlabel/cache /tmp/t385-cache
+cp /tmp/t385-cache/extlinux/extlinux.conf.server /tmp/t385-cache/extlinux/extlinux.conf
+printf '\002' | dd of=/dev/disk/by-partlabel/param bs=1 count=1 conv=notrunc
+sync
+umount /tmp/t385-cache
+reboot
+EOF
+sudo chmod 755 /usr/local/bin/to-server
+```
+
+**4. Android APKs** *(install via `adb install -r` and grant Root in KernelSU/Magisk)*:
+- **`VaoUbuntu.apk`** (**Vào Ubuntu**) — copies `extlinux.conf.desktop` → `extlinux.conf`, sets `param[0]=0x02`, reboots to **Desktop**.
+- **`VaoUbuntuServer.apk`** (**Vào Ubuntu Server**) — copies `extlinux.conf.server` → `extlinux.conf`, sets `param[0]=0x02`, reboots to **Server**.
+
 - **1-click Desktop shortcuts without password prompt:**
   ```bash
   echo 'ubuntu ALL=(ALL) NOPASSWD: /usr/local/bin/to-server, /usr/local/bin/to-desktop, /usr/local/bin/to-android' | sudo tee /etc/sudoers.d/t385-boot
