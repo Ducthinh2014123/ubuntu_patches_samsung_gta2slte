@@ -8,10 +8,10 @@ Instead of re-downloading the full 6 GB microSD image every time a kernel fix or
 
 *Tiếng Việt:* Thay vì phải tải lại toàn bộ file image 6 GB mỗi khi có bản sửa lỗi kernel hay driver mới, bạn chỉ cần tải một file `.zip` nhẹ trên mục **Releases** và áp dụng trực tiếp.
 
-Related repositories (`ubuntu-24.04-server` branch for headless Server, `ubuntu-24.04` for Desktop):
-- Kernel & DTS: [`ubuntu_kernel_samsung_msm8937`](https://github.com/Ducthinh2014123/ubuntu_kernel_samsung_msm8937) (`ubuntu-24.04-server` / `ubuntu-24.04`)
-- Device configs & multi-boot scripts: [`ubuntu_device_samsung_gta2slte`](https://github.com/Ducthinh2014123/ubuntu_device_samsung_gta2slte) (`ubuntu-24.04-server` / `ubuntu-24.04`)
-- Firmware extractor & switcher apps: [`ubuntu_vendor_samsung_gta2slte`](https://github.com/Ducthinh2014123/ubuntu_vendor_samsung_gta2slte) (`ubuntu-24.04-server` / `ubuntu-24.04`)
+Related repositories (`ubuntu-24.04` for XFCE Desktop, `ubuntu-24.04-gnome` for minimal GNOME, `ubuntu-24.04-server` for headless Server):
+- Kernel & DTS: [`ubuntu_kernel_samsung_msm8937`](https://github.com/Ducthinh2014123/ubuntu_kernel_samsung_msm8937) (`ubuntu-24.04-gnome` / `ubuntu-24.04` / `ubuntu-24.04-server`)
+- Device configs & multi-boot scripts: [`ubuntu_device_samsung_gta2slte`](https://github.com/Ducthinh2014123/ubuntu_device_samsung_gta2slte) (`ubuntu-24.04-gnome` / `ubuntu-24.04` / `ubuntu-24.04-server`)
+- Firmware extractor & switcher apps: [`ubuntu_vendor_samsung_gta2slte`](https://github.com/Ducthinh2014123/ubuntu_vendor_samsung_gta2slte) (`ubuntu-24.04-gnome` / `ubuntu-24.04` / `ubuntu-24.04-server`)
 
 > **Also Supported — LineageOS 24.0 (Android) for SM-T385 (`gta2slte`):**
 > Looking to run Android standalone or alongside Ubuntu (Dual-Boot / Triple-Boot)? Check out our maintained **LineageOS 24.0** repositories:
