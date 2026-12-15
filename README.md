@@ -551,7 +551,7 @@ If `lk2nd` is installed on `recovery` and boots Ubuntu via `/extlinux/extlinux.c
 | Wi-Fi (`wcn36xx` 2.4 / 5 GHz) | ✅ Working | Requires device-specific NV calibration extracted from your own tablet |
 | Bluetooth (`bluez` / `blueman`) | ✅ Working | Tested with HID keyboards and A2DP audio |
 | Auto-rotate (`lis2hh12`) | ✅ Working | Synced with `xrandr`, `xinput`, and `onboard` |
-| Battery & Charging (`sm5703`) | ✅ Working | Capacity & charge state reporting works |
+| Battery & Charging (`sm5703`) | ✅ Working | Pull **`nCHGEN` (TLMM GPIO 129)** LOW (`gpioset --mode=signal gpiochip0 129=0`) + `udevadm trigger` for `UPower` (`STATUS3=0x03`, real charging & ⚡ icon on GNOME/XFCE/Server) |
 | LTE Modem (`wwan0` / `bam-dmux`) | 🟡 WIP | `wwan0` interface enumerates; full QMI/ModemManager data setup untested |
 | Cameras (`s5k5e3` / `s5k4h5`) | 🟡 WIP | V4L2 camera subsystem nodes appear; `libcamera` tuning WIP |
 | Video Decode (`venus`) | 🟡 WIP | Firmware symlinked; hardware decode testing pending |
