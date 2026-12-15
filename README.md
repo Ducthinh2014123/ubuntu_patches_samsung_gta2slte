@@ -58,11 +58,12 @@ Flash **`lk2nd`** to **`recovery`** in Download Mode (`Volume Down + Home + Powe
 heimdall flash --RECOVERY lk2nd-gta2slte.img
 ```
 
-### Default Login (Desktop & Server)
+### Default Login (XFCE, GNOME & Server)
 
 | Image | Hostname | Username | Password | SSH (USB cable) |
 |---|---|---|---|---|
-| **Ubuntu 24.04 Desktop** | `gta2slte-ubuntu` | `ubuntu` | `ubuntu` | `ssh ubuntu@10.15.19.82` |
+| **Ubuntu 24.04 Desktop (XFCE)** | `gta2slte-ubuntu` | `ubuntu` | `ubuntu` | `ssh ubuntu@10.15.19.82` |
+| **Ubuntu 24.04 GNOME (Minimal)** | `gta2slte-gnome` | `ubuntu` | `ubuntu` | `ssh ubuntu@10.15.19.82` |
 | **Ubuntu 24.04 Server** | `gta2slte-server` | `ubuntu` | `ubuntu` | `ssh ubuntu@10.15.19.82` |
 
 > **Tip:** Change the default password after first login with `passwd` (especially on Server before exposing it on your network). Both Desktop and Server have `sudo` enabled for `ubuntu`.
@@ -317,6 +318,29 @@ Tested on a 32 GB microSD card (`~29.1 GiB`):
 3. **Create both boot configs on internal `cache/extlinux/`:**
    - `extlinux.conf.desktop` — your existing working Desktop config
    - `extlinux.conf.server` — same kernel/initrd/dtb, with `root=LABEL=server-root`
+
+---
+
+## 4. Quad-Boot: Android + Ubuntu XFCE + Ubuntu GNOME + Ubuntu Server
+
+> **Now Supported — Quad-Boot on SM-T385 (`gta2slte`)!**
+> You can now run **4 operating systems** side-by-side on a single 64 GB+ microSD card (keeping internal eMMC for **LineageOS 24.0**): **Android (LineageOS 24.0) + Ubuntu 24.04 XFCE + Ubuntu 24.04 GNOME (Minimal + LightDM + zram) + Ubuntu 24.04 Server**.
+>
+> *Tiếng Việt:* **Đã hỗ trợ Quad-Boot trên SM-T385 (`gta2slte`)!** Giờ đây bạn có thể chạy song song cả **4 hệ điều hành** trên 1 thẻ nhớ 64 GB+ (eMMC giữ nguyên cho **LineageOS 24.0**): **Android (LineageOS 24.0) + Ubuntu 24.04 XFCE + Ubuntu 24.04 GNOME (tối giản + LightDM + zram) + Ubuntu 24.04 Server**.
+
+| Partition | Label | 64 GB Recommended | 128 GB Recommended | OS / Role |
+|---|---|---|---|---|
+| `p1` | `ubuntu-boot` | 256 MB | 256 MB | Shared boot backup (`ext2`) |
+| `p2` | `ubuntu-root` | **24 GB** | **50 GB** | **Ubuntu 24.04 XFCE** (`ext4`) |
+| `p3` | `gnome-root` | **24 GB** | **48 GB** | **Ubuntu 24.04 GNOME** (`ext4`, `~1.4 GB` fresh) |
+| `p4` | `server-root` | **~10.5 GB** | **~20.5 GB** | **Ubuntu 24.04 Server** (`ext4`, `~569 MB` fresh) |
+| eMMC `mmcblk0p23` | `boot` | — | — | **LineageOS 24.0** |
+| eMMC `mmcblk0p24` | `recovery` | — | — | **`lk2nd-gta2slte.img`** |
+| eMMC `mmcblk0p46` | `cache` | 300 MB | 300 MB | `Image.gz`, `initrd.img`, `dtb`, `extlinux.conf{.desktop,.gnome,.server}` |
+
+- Put `extlinux.conf.desktop`, `extlinux.conf.gnome` (`root=LABEL=gnome-root`), and `extlinux.conf.server` (`root=LABEL=server-root`) on internal **`cache/extlinux/`**.
+- Switch anytime from Ubuntu using **`sudo to-desktop`**, **`sudo to-gnome`**, **`sudo to-server`**, or **`sudo to-android`** (POSIX `'\002'` / `'\001'`).
+- *Tiếng Việt:* Chép đủ 3 file `extlinux.conf.desktop`, `extlinux.conf.gnome`, `extlinux.conf.server` vào `cache/extlinux/` — chuyển qua lại mọi lúc bằng **`sudo to-desktop`**, **`sudo to-gnome`**, **`sudo to-server`**, và **`sudo to-android`**.
 
 ---
 
