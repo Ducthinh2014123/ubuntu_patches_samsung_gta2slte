@@ -555,7 +555,7 @@ If `lk2nd` is installed on `recovery` and boots Ubuntu via `/extlinux/extlinux.c
 | LTE Modem (`wwan0` / `bam-dmux`) | 🟡 WIP | `wwan0` interface enumerates; full QMI/ModemManager data setup untested |
 | Cameras (`s5k5e3` / `s5k4h5`) | 🟡 WIP | V4L2 camera subsystem nodes appear; `libcamera` tuning WIP |
 | Video Decode (`venus`) | 🟡 WIP | Firmware symlinked; hardware decode testing pending |
-| USB-C OTG Host (`s2mm005`) | ❌ Broken | `ci_hdrc` EHCI works with `dr_mode = "host"`, but `s2mm005` PD/CC (`4-0033`) has no mainline driver yet |
+| USB-C OTG Host (`sm5703`) | ✅ Working | Works with `dr_mode = "host"` DTB + `SM5703 OperationMode = 7` (`0x57` 5V VBUS boost via `otg-on`) |
 
 ---
 
