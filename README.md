@@ -8,10 +8,10 @@ Instead of re-downloading the full 6 GB microSD image every time a kernel fix or
 
 *Tiếng Việt:* Thay vì phải tải lại toàn bộ file image 6 GB mỗi khi có bản sửa lỗi kernel hay driver mới, bạn chỉ cần tải một file `.zip` nhẹ trên mục **Releases** và áp dụng trực tiếp.
 
-Related repositories (`ubuntu-24.04` XFCE, `ubuntu-24.04-gnome` GNOME, `ubuntu-24.04-kde` KDE Plasma, `ubuntu-24.04-phosh` Phosh, `ubuntu-24.04-server` Server):
-- Kernel & DTS: [`ubuntu_kernel_samsung_msm8937`](https://github.com/Ducthinh2014123/ubuntu_kernel_samsung_msm8937) (`ubuntu-24.04-phosh` / `ubuntu-24.04-kde` / `ubuntu-24.04-gnome` / `ubuntu-24.04` / `ubuntu-24.04-server`)
-- Device configs & multi-boot scripts: [`ubuntu_device_samsung_gta2slte`](https://github.com/Ducthinh2014123/ubuntu_device_samsung_gta2slte) (`ubuntu-24.04-phosh` / `ubuntu-24.04-kde` / `ubuntu-24.04-gnome` / `ubuntu-24.04` / `ubuntu-24.04-server`)
-- Firmware extractor & switcher apps: [`ubuntu_vendor_samsung_gta2slte`](https://github.com/Ducthinh2014123/ubuntu_vendor_samsung_gta2slte) (`ubuntu-24.04-phosh` / `ubuntu-24.04-kde` / `ubuntu-24.04-gnome` / `ubuntu-24.04` / `ubuntu-24.04-server`)
+Related repositories (`ubuntu-24.04` XFCE, `ubuntu-24.04-gnome` GNOME, `ubuntu-24.04-kde` KDE Plasma, `ubuntu-24.04-phosh` Phosh, `ubuntu-24.04-lxqt` LXQt, `ubuntu-24.04-server` Server):
+- Kernel & DTS: [`ubuntu_kernel_samsung_msm8937`](https://github.com/Ducthinh2014123/ubuntu_kernel_samsung_msm8937) (`ubuntu-24.04-lxqt` / `ubuntu-24.04-phosh` / `ubuntu-24.04-kde` / `ubuntu-24.04-gnome` / `ubuntu-24.04` / `ubuntu-24.04-server`)
+- Device configs & multi-boot scripts: [`ubuntu_device_samsung_gta2slte`](https://github.com/Ducthinh2014123/ubuntu_device_samsung_gta2slte) (`ubuntu-24.04-lxqt` / `ubuntu-24.04-phosh` / `ubuntu-24.04-kde` / `ubuntu-24.04-gnome` / `ubuntu-24.04` / `ubuntu-24.04-server`)
+- Firmware extractor & switcher apps: [`ubuntu_vendor_samsung_gta2slte`](https://github.com/Ducthinh2014123/ubuntu_vendor_samsung_gta2slte) (`ubuntu-24.04-lxqt` / `ubuntu-24.04-phosh` / `ubuntu-24.04-kde` / `ubuntu-24.04-gnome` / `ubuntu-24.04` / `ubuntu-24.04-server`)
 
 > **Also Supported — LineageOS 24.0 (Android) for SM-T385 (`gta2slte`):**
 > Looking to run Android standalone or alongside Ubuntu (Dual-Boot / Triple-Boot)? Check out our maintained **LineageOS 24.0** repositories:
@@ -65,6 +65,7 @@ heimdall flash --RECOVERY lk2nd-gta2slte.img
 | **Ubuntu 24.04 Desktop (XFCE)** | `gta2slte-ubuntu` | `ubuntu` | `ubuntu` | `ssh ubuntu@10.15.19.82` |
 | **Ubuntu 24.04 GNOME (Minimal)** | `gta2slte-gnome` | `ubuntu` | `ubuntu` | `ssh ubuntu@10.15.19.82` |
 | **Ubuntu 24.04 Phosh (Tablet)** | `gta2slte-phosh` | `ubuntu` | `ubuntu` | `ssh ubuntu@10.15.19.82` |
+| **Ubuntu 24.04 LXQt (Lightweight)** | `gta2slte-lxqt` | `ubuntu` | `ubuntu` | `ssh ubuntu@10.15.19.82` |
 | **Ubuntu 24.04 Server** | `gta2slte-server` | `ubuntu` | `ubuntu` | `ssh ubuntu@10.15.19.82` |
 
 > **Tip:** Change the default password after first login with `passwd` (especially on Server before exposing it on your network). Both Desktop and Server have `sudo` enabled for `ubuntu`.
